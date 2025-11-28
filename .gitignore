@@ -1,0 +1,22 @@
+# Environnements Python
+.venv/
+venv/
+
+# Caches Python
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Résultats / archives
+results/
+archive/
+*.zip
+
+# Variables d'environnement / secrets
+.env
+
+
+# La base de donnée
+Bdshape/
