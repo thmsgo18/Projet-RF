@@ -1,6 +1,6 @@
 import numpy as np
 import os
-from typing import Tuple, Dict, Any, List
+from typing import Tuple, Dict
 
 NOM_DOSSIER_DATA= "Bdshape"
 NOM_METHODES = ["E34", "F0", "F2", "GFD", "SA"]
