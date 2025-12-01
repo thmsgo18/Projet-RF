@@ -5,20 +5,19 @@ from dataset import get_dataset
 
 def distance_euclidienne(x: np.ndarray, y: np.ndarray) -> float :
     """
-    Pour calculer la distance euclidienne entre deux vecteurs
+    Calcule de la distance euclidienne entre X et Y.
     """
     return float(np.sqrt(np.sum((x - y) ** 2)))
 
-def distance_manhattan(x, y) :
+def distance_manhattan(x, y) -> float:
     """
-    Pour calculer la distance de manhattan entre 2 vecteurs
+    Calcule de la distance de manhattan entre X et Y.
     """
     return np.sum(np.abs(x-y))
 
-
-def distance_chi2(x, y) :
+def distance_chi2(x, y) -> float:
     """
-    Calculer la distance chi2
+    Calcule de la distance de Chi2 entre X et Y.
     """
     num = (x - y)**2
     den = x + y
