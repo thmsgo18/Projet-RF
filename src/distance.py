@@ -1,5 +1,14 @@
-import numpy as np
+"""
+distance.py
 
+Fichier contenant différentes fonctions de calcul de distances utilisées pour la classification.
+
+- distance euclidienne
+- distance Manhattan
+- distance Chi-2 (avec gestion des divisions par zéro)
+- distance de Minkowski (paramétrable avec p)
+"""
+import numpy as np
 from dataset import get_dataset
 
 
