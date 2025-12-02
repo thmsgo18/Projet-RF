@@ -7,7 +7,7 @@ def knn_distance_all(matrix_train : np.ndarray, x_test : np.ndarray, distance : 
     for x in matrix_train :
         d = distance(x, x_test)
         distances.append(d)
-    return np.ndarray(distances)
+    return np.array(distances)
 
 def knn_kpp(X_train : np.ndarray, Y_train : np.ndarray, vect : np.ndarray, nbr_voisins : int, distance : Callable[[np.ndarray, np.ndarray], float]) -> np.ndarray :
     distances = knn_distance_all(X_train, vect, distance)
@@ -65,8 +65,19 @@ def kmeans(X : np.ndarray, nbr_centres : int, distance : Callable[[np.ndarray, n
         centres = maj_centres(X, clusters, nbr_centres)
     return (centres, clusters)
 
+def predict_method(X_train : np.ndarray, Y_train : np.ndarray, X_test : np.ndarray, nbr_voisins : int, distance : Callable[[np.ndarray, np.ndarray], float]) -> np.ndarray:
+    prediction = knn_predict(X_train, Y_train, X_test, nbr_voisins, distance)
+    return prediction
 
+def vote_majoritaire(predictions: List[int]) -> int:
+    comptage = np.bincount(predictions)
+    return int(np.argmax(comptage))
 
+def predict_vote(liste_Y_pred: List[np.ndarray]) -> np.ndarray:
+    size = liste_Y_pred[0].shape
+    for met in liste_Y_pred :
+        print("Rien ")
+    return np.array([])
 
 """
 
@@ -75,38 +86,6 @@ classification.py
 # =========================
 #   3. VOTE MAJORITAIRE
 # =========================
-
-def predict_method(X_train: np.ndarray,
-                   Y_train: np.ndarray,
-                   X_test: np.ndarray,
-                   k: int,
-                   distance: Callable[[np.ndarray, np.ndarray], float]) -> np.ndarray:
-
-    Prédit les classes de X_test pour UNE méthode de descripteur (E34, F0, etc.).
-
-    Doit :
-    - utiliser knn_predict avec les paramètres fournis
-    - retourner le vecteur de prédictions (Y_pred) pour cette méthode
-
-    # TODO : appeler knn_predict et retourner les prédictions
-    pass
-
-
-def vote_majoritaire(predictions: List[int]) -> int:
-
-    Calcule la classe finale à partir de plusieurs prédictions (une par méthode).
-
-    Paramètres :
-    - predictions : liste des classes prédites par chaque méthode pour un même échantillon
-
-    Doit :
-    - compter combien de fois apparaît chaque classe
-    - retourner la classe qui apparaît le plus souvent
-    - en cas d'égalité, tu peux décider d'une règle simple (par ex. la plus petite classe)
-
-    # TODO : compter les occurrences et choisir la classe majoritaire
-    pass
-
 
 def predict_vote(liste_Y_pred: List[np.ndarray]) -> np.ndarray:
 
