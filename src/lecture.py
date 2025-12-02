@@ -86,8 +86,9 @@ def load_data() -> Dict[str, Dict[int, Dict[int, np.ndarray]]]:
                 classe, echantillon = parse_filename(fichier)   # Récupération de la classe et de l'échantillon répresenté par le fichier.
                 if met not in data:             # Test si la méthode n'est pas encore dans le dico.
                     data[met] = {}              # Ajout de la méthode au dico.
-                    print(f"Ajout de la class {met}") # Vérification visuelle de l'ajout.
-                if classe not in data[met]:     # Si la classe n'est pas encore dans le dico de la méthode.
+                    print(f"Ajout de la méthode {met}") # Vérification visuelle de l'ajout.
+                if classe not in data[met]:    # Si la classe n'est pas encore dans le dico de la méthode.
+                    print(f"Ajout de la classe {classe}")
                     data[met][classe] = {}      # Ajout de la classe au dico de la méthode.
                 data[met][classe][echantillon] = fichier2vect(path) # Ajout d'une valeur de base.
     return data
