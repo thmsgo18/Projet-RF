@@ -154,9 +154,9 @@ def kmeans(X : np.ndarray, nbr_centres : int, distance : Callable[[np.ndarray, n
     centres = initialiser_centres(X, nbr_centres)   # Initialisation des centres.
     clusters = np.zeros(len(X), dtype=int)          # Valeur par défaut pour enelver l'avertissement. (Car si max_iter= 0 clusters n'est pas défini)
     for i in range(max_iter):
-        clusters = assigner_clusters(X, centres, distance) # On assigne un cluster à chaque vecteur.
-        centres = maj_centres(X, clusters, nbr_centres)
-    return (centres, clusters)
+        clusters = assigner_clusters(X, centres, distance)  # On assigne un cluster à chaque vecteur.
+        centres = maj_centres(X, clusters, nbr_centres)     # Mise à jour des centres.
+    return (centres, clusters) # Retourne les centres des clusters ainsi que les vecteurs composant les clusters.
 
 def predict_method(X_train : np.ndarray, Y_train : np.ndarray, X_test : np.ndarray, nbr_voisins : int, distance : Callable[[np.ndarray, np.ndarray], float]) -> np.ndarray:
     """
@@ -181,7 +181,7 @@ def vote_majoritaire(predictions: List[int]) -> int:
     Returns :
         int : classe choisie.
     """
-    comptage = np.bincount(predictions)
+    comptage = np.bincount(predictions) # Compte le nombre d'apparition de chaque valeurs.
     return int(np.argmax(comptage))
 
 def predict_vote(liste_Y_pred: List[np.ndarray]) -> np.ndarray:
@@ -195,15 +195,15 @@ def predict_vote(liste_Y_pred: List[np.ndarray]) -> np.ndarray:
     Returns :
         np.ndarray : prédictions finales.
     """
-    size = liste_Y_pred[0].shape[0]
+    size = liste_Y_pred[0].shape[0] # Récupère la taille de la première ligne.
     predictions_vects = []
-    for met in liste_Y_pred :
-        if met.shape[0] != size :
+    for met in liste_Y_pred : # Itération sur toutes les méthodes.
+        if met.shape[0] != size : # Test si la méthode est de la meme taille que la première.
             raise ValueError("Erreur: les vecteurs n'ont pas tous la même taille.")
-    for i in range(size):
+    for i in range(size): # Itération sur chaque indice de colonne de la matrice.
         predictions_vect = []
-        for met in liste_Y_pred :
-            predictions_vect.append(met[i])
-        prediction_vect = vote_majoritaire(predictions_vect)
-        predictions_vects.append(prediction_vect)
+        for met in liste_Y_pred :                       # Itération sur chaque ligne de la matrice.
+            predictions_vect.append(met[i])             # Ajout de la prédiction à la liste des prédictions.
+        prediction_vect = vote_majoritaire(predictions_vect)    # Choix de la prédiction la plus présente.
+        predictions_vects.append(prediction_vect)               # Ajout de la prédiction pour ce vecteur.
     return np.array(predictions_vects)
