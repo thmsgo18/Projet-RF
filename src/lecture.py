@@ -30,7 +30,7 @@ import os
 from typing import Tuple, Dict
 
 NOM_DOSSIER_DATA= "Bdshape"
-NOM_METHODES = ["E34", "F0", "F2", "GFD", "SA"]
+NOM_METHODES = ["E34", "F0", "F2", "GFD", "PGM", "SA"]
 
 
 def parse_filename(name_file : str) -> Tuple[int, int]:
@@ -88,7 +88,6 @@ def load_data() -> Dict[str, Dict[int, Dict[int, np.ndarray]]]:
                     data[met] = {}              # Ajout de la méthode au dico.
                     print(f"Ajout de la méthode {met}") # Vérification visuelle de l'ajout.
                 if classe not in data[met]:    # Si la classe n'est pas encore dans le dico de la méthode.
-                    print(f"Ajout de la classe {classe}")
                     data[met][classe] = {}      # Ajout de la classe au dico de la méthode.
                 data[met][classe][echantillon] = fichier2vect(path) # Ajout d'une valeur de base.
     return data
