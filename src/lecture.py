@@ -30,7 +30,7 @@ import os
 from typing import Tuple, Dict
 
 NOM_DOSSIER_DATA= "Bdshape"
-NOM_METHODES = ["E34", "F0", "F2", "GFD", "PGM", "SA"]
+NOM_METHODES = ["E34", "F0", "F2", "GFD", "SA"]
 
 
 def parse_filename(name_file : str) -> Tuple[int, int]:
