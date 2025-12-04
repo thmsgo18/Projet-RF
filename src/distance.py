@@ -9,7 +9,7 @@ Fichier contenant différentes fonctions de calcul de distances utilisées pour 
 - distance de Minkowski (paramétrable avec p)
 """
 import numpy as np
-from dataset import get_dataset
+from .dataset import get_dataset
 
 
 def distance_euclidienne(x: np.ndarray, y: np.ndarray) -> float :

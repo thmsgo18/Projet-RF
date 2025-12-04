@@ -7,7 +7,7 @@ Ce fichier contient deux fonctions pour la manipulation des données :
 """
 
 import numpy as np
-from lecture import load_data
+from .lecture import load_data
 
 from typing import Tuple
 
