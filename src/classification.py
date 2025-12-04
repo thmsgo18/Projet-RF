@@ -61,7 +61,7 @@ def knn_predict_un_vect(X_train : np.ndarray, Y_train : np.ndarray, vect : np.nd
     classes = knn_kpp(X_train, Y_train, vect, nbr_voisins, distance)    # Donne les k plus proches voisins.
     return int(np.bincount(classes).argmax())                           # Donne le voisins qui revient le plus
 
-def knn_predict(X_train : np.ndarray, Y_train : np.ndarray, X_test : np.ndarray, nbr_voisins : int,distance : Callable[[np.ndarray, np.ndarray], float]) -> np.ndarray:
+def knn_predict(X_train : np.ndarray, Y_train : np.ndarray, X_test : np.ndarray, nbr_voisins : int, distance : Callable[[np.ndarray, np.ndarray], float]) -> np.ndarray:
     """
     Prédit les classes d'un ensemble de vecteurs test via k-NN en appliquant la prédiction unitaire sur chaque vecteur de X_test.
     Args :
