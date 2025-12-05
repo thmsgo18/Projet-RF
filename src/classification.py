@@ -1,5 +1,6 @@
 """
-classification
+classification.py
+
 Regroupe toutes les fonctions de classification du projet :
 
 - k-plus-proches voisins (k-NN)
@@ -159,6 +160,22 @@ def kmeans(X : np.ndarray, nbr_centres : int, distance : Callable[[np.ndarray, n
     return (centres, clusters) # Retourne les centres des clusters ainsi que les vecteurs composant les clusters.
 
 def kmeans_une_methode(X: np.ndarray, Y: np.ndarray, nbr_centres: int, distance : Callable[[np.ndarray, np.ndarray], float], max_iter : int = 100) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """
+    Applique k-means sur une méthode de descripteurs et associe chaque cluster à une classe majoritaire pour produire des prédictions supervisées.
+
+    Args:
+        X (np.ndarray) : Matrice des descripteurs.
+        Y (np.ndarray) : Vecteur des classes réelles.
+        nbr_centres (int) : Nombre de centres (k) pour k-means.
+        distance (Callable) : Fonction de distance utilisée pour le clustering.
+        max_iter (int) : Nombre maximal d'itérations du k-means.
+
+    Returns:
+        tuple[np.ndarray, np.ndarray, np.ndarray] :
+            - centres (np.ndarray) : Centres finaux du k-means.
+            - clusters (np.ndarray) : Assignment de chaque vecteur au cluster.
+            - Y_pred (np.ndarray) : Classes prédites via mapping cluster → classe majoritaire.
+    """
     centres, clusters = kmeans(X,nbr_centres, distance, max_iter)
     mapping = np.zeros(nbr_centres, dtype=int)
     Y_pred = np.zeros_like(Y)
@@ -174,8 +191,6 @@ def kmeans_une_methode(X: np.ndarray, Y: np.ndarray, nbr_centres: int, distance 
         Y_pred[j] = mapping[cluster_point]
     
     return centres, clusters, Y_pred
-
-
 
 def predict_method(X_train : np.ndarray, Y_train : np.ndarray, X_test : np.ndarray, nbr_voisins : int, distance : Callable[[np.ndarray, np.ndarray], float]) -> np.ndarray:
     """
