@@ -158,6 +158,25 @@ def kmeans(X : np.ndarray, nbr_centres : int, distance : Callable[[np.ndarray, n
         centres = maj_centres(X, clusters, nbr_centres)     # Mise à jour des centres.
     return (centres, clusters) # Retourne les centres des clusters ainsi que les vecteurs composant les clusters.
 
+def kmeans_une_methode(X: np.ndarray, Y: np.ndarray, nbr_centres: int, distance : Callable[[np.ndarray, np.ndarray], float], max_iter : int = 100) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    centres, clusters = kmeans(X,nbr_centres, distance, max_iter)
+    mapping = np.zeros(nbr_centres, dtype=int)
+    Y_pred = np.zeros_like(Y)
+    for i in range(nbr_centres):
+        indices = np.where(clusters == i)[0]
+        classes = Y[indices]
+        if len(classes) > 0:
+            classe_majoritaire = np.bincount(classes).argmax()
+            mapping[i] = classe_majoritaire
+
+    for j in range(len(Y)):
+        cluster_point = clusters[j]
+        Y_pred[j] = mapping[cluster_point]
+    
+    return centres, clusters, Y_pred
+
+
+
 def predict_method(X_train : np.ndarray, Y_train : np.ndarray, X_test : np.ndarray, nbr_voisins : int, distance : Callable[[np.ndarray, np.ndarray], float]) -> np.ndarray:
     """
     Applique k-NN sur une méthode de descripteur donnée.(Permets juste d'empacter le code.)
