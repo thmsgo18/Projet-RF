@@ -39,6 +39,42 @@ def taux_reconnaissance(y_true: np.ndarray, y_pred: np.ndarray) -> float:
             nbr_valide +=1              # Incrémentation.
     return nbr_valide/y_true.shape[0]   # Retourne le taux.
 
+def rappel_precision(y_true: np.ndarray, y_pred: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """
+    Calcule la précision, le rappel et le F-score pour un problème de classification multi-classes.
+    Args :
+        y_true (np.ndarray) : vecteur des vraies étiquettes.
+        y_pred (np.ndarray) : vecteur des étiquettes prédites.
+
+    Returns :
+        precision (np.ndarray) : précision par classe.
+        rappel (np.ndarray)    : rappel par classe.
+        fscore (np.ndarray)    : F-score par classe.
+    """
+
+    classes = np.unique(y_true)
+    n_classes = len(classes)
+
+    precision = np.zeros(n_classes)
+    rappel = np.zeros(n_classes)
+    fscore = np.zeros(n_classes)
+
+    for i, c in enumerate(classes):
+        VP = np.sum((y_pred == c) & (y_true == c))
+        FP = np.sum((y_pred == c) & (y_true != c))
+        FN = np.sum((y_pred != c) & (y_true == c))
+
+        if VP + FP > 0: # Precision.
+            precision[i] = VP / (VP + FP)
+
+        if VP + FN > 0: # Rappel.
+            rappel[i] = VP / (VP + FN)
+
+        if precision[i] + rappel[i] > 0: # F-score
+            fscore[i] = 2 * precision[i] * rappel[i] / (precision[i] + rappel[i])
+
+    return precision, rappel, fscore
+
 def preparer_indices_train_test(N: int, ratio: float = 0.8) -> tuple[np.ndarray, np.ndarray]:
     """
     Génère les indices train/test en mélangeant les données selon un ratio donné.
@@ -297,10 +333,10 @@ def main():
                     SA_Y_pred
                 ]
 
-                Y_pred_vote, taux_Reco_ = run_vote_majoritaire(liste_predictions, E34_Y_test) # Calcule du taux de reconnaissance.
+                Y_pred_vote, taux_reco = run_vote_majoritaire(liste_predictions, E34_Y_test) # Calcule du taux de reconnaissance.
 
                 print("Prédiction finale par vote majoritaire :", Y_pred_vote)
-                print(f"Taux de reconnaissance (vote) : {taux_Reco_:.2f}")
+                print(f"Taux de reconnaissance (vote) : {taux_reco:.2f}")
 
             # Quitter
             elif choix == "0":

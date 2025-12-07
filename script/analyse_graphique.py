@@ -15,6 +15,7 @@ import src.classification as classif
 
 from script.main import (
     taux_reconnaissance,
+    rappel_precision,
     preparer_indices_train_test,
     run_knn_une_methode,
 )
@@ -93,6 +94,58 @@ def plot_bar_taux_par_methode(taux_par_methode: dict[str, float], titre: str, yl
     plt.ylim(0.0, 1.0)
     plt.grid(axis="y")
 
+
+def plot_metriques_par_classe(precision: np.ndarray, rappel: np.ndarray, fscore: np.ndarray, titre: str):
+    """Trace un graphique groupé montrant précision, rappel et F-score par classe."""
+    plt.figure(figsize=(10, 6))
+    n_classes = len(precision)
+    x = np.arange(n_classes)
+    width = 0.25
+
+    plt.bar(x - width, precision, width, label='Précision', color='tab:blue', alpha=0.8)
+    plt.bar(x, rappel, width, label='Rappel', color='tab:orange', alpha=0.8)
+    plt.bar(x + width, fscore, width, label='F-score', color='tab:green', alpha=0.8)
+
+    plt.xlabel('Classe')
+    plt.ylabel('Score')
+    plt.title(titre)
+    plt.xticks(x, [f"Classe {i}" for i in range(n_classes)])
+    plt.ylim(0.0, 1.0)
+    plt.legend()
+    plt.grid(axis="y", alpha=0.3)
+
+
+def plot_metriques_moyennes(metriques_dict: dict[str, tuple], titre: str, type_algo: str):
+    """Trace les métriques moyennes pour différentes configurations.
+    
+    Args:
+        metriques_dict: Dict avec clés (nom_config) -> (precision_moy, rappel_moy, fscore_moy)
+        titre: Titre du graphique
+        type_algo: Type d'algorithme pour l'axe X
+    """
+    plt.figure(figsize=(10, 6))
+    configs = list(metriques_dict.keys())
+    n_configs = len(configs)
+    x = np.arange(n_configs)
+    width = 0.25
+
+    precisions = [metriques_dict[c][0] for c in configs]
+    rappels = [metriques_dict[c][1] for c in configs]
+    fscores = [metriques_dict[c][2] for c in configs]
+
+    plt.bar(x - width, precisions, width, label='Précision', color='tab:blue', alpha=0.8)
+    plt.bar(x, rappels, width, label='Rappel', color='tab:orange', alpha=0.8)
+    plt.bar(x + width, fscores, width, label='F-score', color='tab:green', alpha=0.8)
+
+    plt.xlabel(type_algo)
+    plt.ylabel('Score moyen')
+    plt.title(titre)
+    plt.xticks(x, configs, rotation=45 if n_configs > 5 else 0)
+    plt.ylim(0.0, 1.0)
+    plt.legend()
+    plt.grid(axis="y", alpha=0.3)
+    plt.tight_layout()
+
 # Fonction de génération :
 
 def generer_knn_variation_k(datasets, methode, distances, liste_k, ratio=0.8):
@@ -102,20 +155,43 @@ def generer_knn_variation_k(datasets, methode, distances, liste_k, ratio=0.8):
     idx_train, idx_test = preparer_indices_train_test(N, ratio)
     
     dict_dist_to_taux = {}
+    dict_dist_to_metriques = {}  # Pour stocker les métriques moyennes
+    
     for nom_dist in distances:
         f_dist = DISTANCES[nom_dist]
         taux = []
+        metriques = {}  # k -> (precision_moy, rappel_moy, fscore_moy)
+        
         for k in liste_k:
-            _, _, t = run_knn_une_methode(X, Y, idx_train, idx_test, k, f_dist)
+            Y_test, Y_pred, t = run_knn_une_methode(X, Y, idx_train, idx_test, k, f_dist)
             taux.append(t)
+            
+            # Calcul des métriques
+            precision, rappel, fscore = rappel_precision(Y_test, Y_pred)
+            metriques[k] = (precision.mean(), rappel.mean(), fscore.mean())
+        
         dict_dist_to_taux[nom_dist] = taux
+        dict_dist_to_metriques[nom_dist] = metriques
     
+    # Graphique des taux de reconnaissance
     plot_courbes_multi_dist(
         liste_k,
         dict_dist_to_taux,
         titre=f"k-NN sur {methode} (ratio={ratio})",
         xlabel="k (nombre de voisins)",
     )
+    
+    # Graphique des métriques moyennes pour chaque distance
+    for nom_dist in distances:
+        metriques_par_k = {}
+        for k in liste_k:
+            metriques_par_k[f"k={k}"] = dict_dist_to_metriques[nom_dist][k]
+        
+        plot_metriques_moyennes(
+            metriques_par_k,
+            titre=f"Métriques k-NN sur {methode} - Distance {nom_dist} (ratio={ratio})",
+            type_algo="Valeur de k"
+        )
 
 
 def generer_knn_variation_ratio(datasets, methode, distance, k, liste_ratios):
@@ -123,13 +199,19 @@ def generer_knn_variation_ratio(datasets, methode, distance, k, liste_ratios):
     X, Y = datasets[methode]
     f_dist = DISTANCES[distance]
     taux = []
+    metriques_par_ratio = {}
     
     for ratio in liste_ratios:
         N = Y.shape[0]
         idx_train, idx_test = preparer_indices_train_test(N, ratio)
-        _, _, t = run_knn_une_methode(X, Y, idx_train, idx_test, k, f_dist)
+        Y_test, Y_pred, t = run_knn_une_methode(X, Y, idx_train, idx_test, k, f_dist)
         taux.append(t)
+        
+        # Calcul des métriques
+        precision, rappel, fscore = rappel_precision(Y_test, Y_pred)
+        metriques_par_ratio[f"{ratio:.1f}"] = (precision.mean(), rappel.mean(), fscore.mean())
     
+    # Graphique du taux de reconnaissance
     plot_courbe_param_vs_taux(
         liste_ratios,
         taux,
@@ -137,22 +219,42 @@ def generer_knn_variation_ratio(datasets, methode, distance, k, liste_ratios):
         xlabel="Ratio train/test",
         color="tab:green",
     )
+    
+    # Graphique des métriques moyennes
+    plot_metriques_moyennes(
+        metriques_par_ratio,
+        titre=f"Métriques k-NN sur {methode} (k={k}, dist={distance})",
+        type_algo="Ratio train/test"
+    )
 
 
 def generer_knn_comparaison_methodes(datasets, distance, k, ratio=0.8):
     """Génère un graphique k-NN : comparaison entre méthodes."""
     f_dist = DISTANCES[distance]
     taux_par_methode = {}
+    metriques_par_methode = {}
     
     for methode, (X, Y) in datasets.items():
         N = Y.shape[0]
         idx_train, idx_test = preparer_indices_train_test(N, ratio)
-        _, _, t = run_knn_une_methode(X, Y, idx_train, idx_test, k, f_dist)
+        Y_test, Y_pred, t = run_knn_une_methode(X, Y, idx_train, idx_test, k, f_dist)
         taux_par_methode[methode] = t
+        
+        # Calcul des métriques
+        precision, rappel, fscore = rappel_precision(Y_test, Y_pred)
+        metriques_par_methode[methode] = (precision.mean(), rappel.mean(), fscore.mean())
     
+    # Graphique du taux de reconnaissance
     plot_bar_taux_par_methode(
         taux_par_methode,
         titre=f"k-NN : comparaison des méthodes (k={k}, ratio={ratio}, dist={distance})",
+    )
+    
+    # Graphique des métriques moyennes
+    plot_metriques_moyennes(
+        metriques_par_methode,
+        titre=f"Métriques k-NN : comparaison des méthodes (k={k}, ratio={ratio}, dist={distance})",
+        type_algo="Méthode"
     )
 
 
@@ -161,46 +263,84 @@ def generer_kmeans_variation_k(datasets, methode, distances, liste_k):
     X, Y = datasets[methode]
     
     dict_dist_to_taux = {}
+    dict_dist_to_metriques = {}
+    
     for nom_dist in distances:
         f_dist = DISTANCES[nom_dist]
         taux = []
+        metriques = {}
+        
         for k in liste_k:
             _, _, Y_pred = classif.kmeans_une_methode(X, Y, k, f_dist, MAX_ITER_KMEANS)
             t = taux_reconnaissance(Y, Y_pred)
             taux.append(t)
+            
+            # Calcul des métriques
+            precision, rappel, fscore = rappel_precision(Y, Y_pred)
+            metriques[k] = (precision.mean(), rappel.mean(), fscore.mean())
+        
         dict_dist_to_taux[nom_dist] = taux
+        dict_dist_to_metriques[nom_dist] = metriques
     
+    # Graphique des taux de reconnaissance
     plot_courbes_multi_dist(
         liste_k,
         dict_dist_to_taux,
         titre=f"k-means sur {methode}",
         xlabel="k (nombre de centres)",
     )
+    
+    # Graphique des métriques moyennes pour chaque distance
+    for nom_dist in distances:
+        metriques_par_k = {}
+        for k in liste_k:
+            metriques_par_k[f"k={k}"] = dict_dist_to_metriques[nom_dist][k]
+        
+        plot_metriques_moyennes(
+            metriques_par_k,
+            titre=f"Métriques k-means sur {methode} - Distance {nom_dist}",
+            type_algo="Nombre de centres (k)"
+        )
 
 
 def generer_kmeans_comparaison_methodes(datasets, distance, k):
     """Génère un graphique k-means : comparaison entre méthodes."""
     f_dist = DISTANCES[distance]
     taux_par_methode = {}
+    metriques_par_methode = {}
     
     for methode, (X, Y) in datasets.items():
         _, _, Y_pred = classif.kmeans_une_methode(X, Y, k, f_dist, MAX_ITER_KMEANS)
         t = taux_reconnaissance(Y, Y_pred)
         taux_par_methode[methode] = t
+        
+        # Calcul des métriques
+        precision, rappel, fscore = rappel_precision(Y, Y_pred)
+        metriques_par_methode[methode] = (precision.mean(), rappel.mean(), fscore.mean())
     
+    # Graphique du taux de reconnaissance
     plot_bar_taux_par_methode(
         taux_par_methode,
         titre=f"k-means : comparaison des méthodes (k={k}, dist={distance})",
+    )
+    
+    # Graphique des métriques moyennes
+    plot_metriques_moyennes(
+        metriques_par_methode,
+        titre=f"Métriques k-means : comparaison des méthodes (k={k}, dist={distance})",
+        type_algo="Méthode"
     )
 
 
 def generer_vote_majoritaire(datasets, distances, liste_k, ratio=0.8):
     """Génère un graphique avec vote majoritaire entre plusieurs méthodes."""
     taux_par_dist = {}
+    metriques_par_dist = {}
     
     for nom_dist in distances:
         f_dist = DISTANCES[nom_dist]
         taux = []
+        metriques = {}
         
         for k in liste_k:
             # Pour chaque méthode, obtenir les prédictions
@@ -224,15 +364,33 @@ def generer_vote_majoritaire(datasets, distances, liste_k, ratio=0.8):
             
             t = taux_reconnaissance(Y_ref, Y_vote)
             taux.append(t)
+            
+            # Calcul des métriques
+            precision, rappel, fscore = rappel_precision(Y_ref, Y_vote)
+            metriques[k] = (precision.mean(), rappel.mean(), fscore.mean())
         
         taux_par_dist[nom_dist] = taux
+        metriques_par_dist[nom_dist] = metriques
     
+    # Graphique des taux de reconnaissance
     plot_courbes_multi_dist(
         liste_k,
         taux_par_dist,
         titre=f"Vote majoritaire (toutes méthodes, ratio={ratio})",
         xlabel="k (nombre de voisins)",
     )
+    
+    # Graphique des métriques moyennes pour chaque distance
+    for nom_dist in distances:
+        metriques_par_k = {}
+        for k in liste_k:
+            metriques_par_k[f"k={k}"] = metriques_par_dist[nom_dist][k]
+        
+        plot_metriques_moyennes(
+            metriques_par_k,
+            titre=f"Métriques Vote majoritaire - Distance {nom_dist} (ratio={ratio})",
+            type_algo="Valeur de k"
+        )
 
 
 # =========================
