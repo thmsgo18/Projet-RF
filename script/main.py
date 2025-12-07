@@ -318,6 +318,12 @@ def main():
             # 4) Vote majoritaire
 
             elif choix == "4":
+                try:
+                    nbr_voisins = int(input("Nombre de centres (k) : ")) # On demande à l'utilisateur de renseigner le nombre de voisins qu'il souhait.
+                except ValueError: # En cas d'erreur.
+                    print("Entrée invalide.")
+                    continue
+
                 print("\n********** Vote Majoritaire **********\n")
 
                 # Calcule du taux de reconnaissance pour chaque méthodes en utilisant l'algo knn :
