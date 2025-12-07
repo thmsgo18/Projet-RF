@@ -146,6 +146,7 @@ def plot_metriques_moyennes(metriques_dict: dict[str, tuple], titre: str, type_a
     plt.grid(axis="y", alpha=0.3)
     plt.tight_layout()
 
+
 # Fonction de génération :
 
 def generer_knn_variation_k(datasets, methode, distances, liste_k, ratio=0.8):
@@ -156,6 +157,7 @@ def generer_knn_variation_k(datasets, methode, distances, liste_k, ratio=0.8):
     
     dict_dist_to_taux = {}
     dict_dist_to_metriques = {}  # Pour stocker les métriques moyennes
+    derniers_resultats = {}  # Pour stocker Y_test et Y_pred du dernier k
     
     for nom_dist in distances:
         f_dist = DISTANCES[nom_dist]
@@ -169,6 +171,10 @@ def generer_knn_variation_k(datasets, methode, distances, liste_k, ratio=0.8):
             # Calcul des métriques
             precision, rappel, fscore = rappel_precision(Y_test, Y_pred)
             metriques[k] = (precision.mean(), rappel.mean(), fscore.mean())
+            
+            # Sauvegarder le dernier résultat pour la matrice de confusion
+            if k == liste_k[-1]:
+                derniers_resultats[nom_dist] = (Y_test, Y_pred)
         
         dict_dist_to_taux[nom_dist] = taux
         dict_dist_to_metriques[nom_dist] = metriques
@@ -181,7 +187,7 @@ def generer_knn_variation_k(datasets, methode, distances, liste_k, ratio=0.8):
         xlabel="k (nombre de voisins)",
     )
     
-    # Graphique des métriques moyennes pour chaque distance
+    # Graphique des métriques moyennes et matrice de confusion pour chaque distance
     for nom_dist in distances:
         metriques_par_k = {}
         for k in liste_k:
@@ -290,7 +296,7 @@ def generer_kmeans_variation_k(datasets, methode, distances, liste_k):
         xlabel="k (nombre de centres)",
     )
     
-    # Graphique des métriques moyennes pour chaque distance
+    # Graphique des métriques moyennes et matrice de confusion pour chaque distance
     for nom_dist in distances:
         metriques_par_k = {}
         for k in liste_k:
@@ -330,6 +336,8 @@ def generer_kmeans_comparaison_methodes(datasets, distance, k):
         titre=f"Métriques k-means : comparaison des méthodes (k={k}, dist={distance})",
         type_algo="Méthode"
     )
+    
+    # Matrices de confusion pour chaque méthode
 
 
 def generer_vote_majoritaire(datasets, distances, liste_k, ratio=0.8):

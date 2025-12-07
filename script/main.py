@@ -75,6 +75,59 @@ def rappel_precision(y_true: np.ndarray, y_pred: np.ndarray) -> tuple[np.ndarray
 
     return precision, rappel, fscore
 
+import numpy as np
+
+def matrice_confusion(y_true: np.ndarray, y_pred: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Construit la matrice de confusion entre classes réelles et classes prédites.
+    Args :
+        y_true (np.ndarray) : classes réelles.
+        y_pred (np.ndarray) : classes prédites.
+
+    Returns :
+        tuple[np.ndarray, np.ndarray] : 
+            - matrice de confusion de taille (K x K)
+            - array des classes dans l'ordre utilisé pour la matrice
+    """
+
+    classes = np.unique(np.concatenate((y_true, y_pred)))
+    K = len(classes)
+    
+    # Créer un mapping des classes vers les indices de la matrice
+    classe_to_index = {classe: i for i, classe in enumerate(classes)}
+
+    # Matrice initialisée à zéro
+    M = np.zeros((K, K), dtype=int)
+
+    # Remplissage avec mapping
+    for yt, yp in zip(y_true, y_pred):
+        i = classe_to_index[yt]
+        j = classe_to_index[yp]
+        M[i, j] += 1
+
+    return M, classes
+
+def afficher_matrice_confusion(M, classes):
+    """
+    Affiche la matrice de confusion avec les en-têtes de colonnes et de lignes,
+    ainsi que le total par ligne.
+    Args:
+        M (np.ndarray): matrice de confusion
+        classes (np.ndarray): numéros des classes dans l'ordre de la matrice
+    """
+    K = M.shape[0]
+    
+    # En-tête des colonnes
+    print("\nMatrice de confusion :")
+    header = "       " + "  ".join(f"C{c:2d}" for c in classes) + "  Total"
+    print(header)
+    
+    # Affichage de chaque ligne avec son label et son total
+    for i, ligne in enumerate(M):
+        total_ligne = ligne.sum()
+        print(f"C{classes[i]:2d}  " + "  ".join(f"{v:3d}" for v in ligne) + f"  {total_ligne:5d}")
+
+
 def preparer_indices_train_test(N: int, ratio: float = 0.8) -> tuple[np.ndarray, np.ndarray]:
     """
     Génère les indices train/test en mélangeant les données selon un ratio donné.
@@ -217,18 +270,28 @@ def main():
 
                 print("\n=== Méthode E34 ===")
                 print(f"    - Taux de reconnaissance = {Reco_E34_Knn[2]:.2f}")
+                M_E34, classes_E34 = matrice_confusion(Reco_E34_Knn[0], Reco_E34_Knn[1])
+                afficher_matrice_confusion(M_E34, classes_E34)
 
                 print("\n=== Méthode F0 ===")
                 print(f"    - Taux de reconnaissance = {Reco_F0_Knn[2]:.2f}")
+                M_F0, classes_F0 = matrice_confusion(Reco_F0_Knn[0], Reco_F0_Knn[1])
+                afficher_matrice_confusion(M_F0, classes_F0)
 
                 print("\n=== Méthode F2 ===")
                 print(f"    - Taux de reconnaissance = {Reco_F2_Knn[2]:.2f}")
+                M_F2, classes_F2 = matrice_confusion(Reco_F2_Knn[0], Reco_F2_Knn[1])
+                afficher_matrice_confusion(M_F2, classes_F2)
 
                 print("\n=== Méthode GFD ===")
                 print(f"    - Taux de reconnaissance = {Reco_GFD_Knn[2]:.2f}")
+                M_GFD, classes_GFD = matrice_confusion(Reco_GFD_Knn[0], Reco_GFD_Knn[1])
+                afficher_matrice_confusion(M_GFD, classes_GFD)
 
                 print("\n=== Méthode SA ===")
                 print(f"    - Taux de reconnaissance = {Reco_SA_Knn[2]:.2f}")
+                M_SA, classes_SA = matrice_confusion(Reco_SA_Knn[0], Reco_SA_Knn[1])
+                afficher_matrice_confusion(M_SA, classes_SA)
 
             # 2) k-means (k choisi)
             elif choix == "2":
@@ -261,18 +324,28 @@ def main():
 
                 print("\n=== Méthode E34 ===")
                 print(f"    - Taux de reconnaissance = {Reco_E34_Kmeans:.2f}")
+                M_E34, classes_E34 = matrice_confusion(Y_E34, E34_Y_pred)
+                afficher_matrice_confusion(M_E34, classes_E34)
 
                 print("\n=== Méthode F0 ===")
                 print(f"    - Taux de reconnaissance = {Reco_F0_Kmeans:.2f}")
+                M_F0, classes_F0 = matrice_confusion(Y_F0, F0_Y_pred)
+                afficher_matrice_confusion(M_F0, classes_F0)
 
                 print("\n=== Méthode F2 ===")
                 print(f"    - Taux de reconnaissance = {Reco_F2_Kmeans:.2f}")
+                M_F2, classes_F2 = matrice_confusion(Y_F2, F2_Y_pred)
+                afficher_matrice_confusion(M_F2, classes_F2)
 
                 print("\n=== Méthode GFD ===")
                 print(f"    - Taux de reconnaissance = {Reco_GFD_Kmeans:.2f}")
+                M_GFD, classes_GFD = matrice_confusion(Y_GFD, GFD_Y_pred)
+                afficher_matrice_confusion(M_GFD, classes_GFD)
 
                 print("\n=== Méthode SA ===")
                 print(f"    - Taux de reconnaissance = {Reco_SA_Kmeans:.2f}")
+                M_SA, classes_SA = matrice_confusion(Y_SA, SA_Y_pred)
+                afficher_matrice_confusion(M_SA, classes_SA)
 
             # 3) k-means (k = nbr classes)
 
@@ -302,18 +375,28 @@ def main():
 
                 print("\n=== Méthode E34 ===")
                 print(f"    - Taux de reconnaissance = {Reco_E34_Kmeans:.2f}")
+                M_E34, classes_E34 = matrice_confusion(Y_E34, E34_Y_pred)
+                afficher_matrice_confusion(M_E34, classes_E34)
 
                 print("\n=== Méthode F0 ===")
                 print(f"    - Taux de reconnaissance = {Reco_F0_Kmeans:.2f}")
+                M_F0, classes_F0 = matrice_confusion(Y_F0, F0_Y_pred)
+                afficher_matrice_confusion(M_F0, classes_F0)
 
                 print("\n=== Méthode F2 ===")
                 print(f"    - Taux de reconnaissance = {Reco_F2_Kmeans:.2f}")
+                M_F2, classes_F2 = matrice_confusion(Y_F2, F2_Y_pred)
+                afficher_matrice_confusion(M_F2, classes_F2)
 
                 print("\n=== Méthode GFD ===")
                 print(f"    - Taux de reconnaissance = {Reco_GFD_Kmeans:.2f}")
+                M_GFD, classes_GFD = matrice_confusion(Y_GFD, GFD_Y_pred)
+                afficher_matrice_confusion(M_GFD, classes_GFD)
 
                 print("\n=== Méthode SA ===")
                 print(f"    - Taux de reconnaissance = {Reco_SA_Kmeans:.2f}")
+                M_SA, classes_SA = matrice_confusion(Y_SA, SA_Y_pred)
+                afficher_matrice_confusion(M_SA, classes_SA)
 
             # 4) Vote majoritaire
 
@@ -346,6 +429,10 @@ def main():
 
                 print("Prédiction finale par vote majoritaire :", Y_pred_vote)
                 print(f"Taux de reconnaissance (vote) : {taux_reco:.2f}")
+                
+                print("\n=== Matrice de confusion du vote majoritaire ===")
+                M_vote, classes_vote = matrice_confusion(E34_Y_test, Y_pred_vote)
+                afficher_matrice_confusion(M_vote, classes_vote)
 
             # Quitter
             elif choix == "0":
