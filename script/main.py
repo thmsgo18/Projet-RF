@@ -156,7 +156,6 @@ def main():
     """
     # Paramètres par défaut :
 
-    nbr_voisins = 3 
     ratio = 0.8
     fonction_distance = distance.distance_euclidienne
     max_iter = 100
@@ -183,7 +182,6 @@ def main():
     # Menu :
     while True:
             print("\n ** Paramètres par défaut : ** ")
-            print(f"  - k (k-NN)         = {nbr_voisins}")
             print(f"  - ratio train/test = {ratio}")
             print(f"  - distance         = {fonction_distance.__name__}")
             print(f"  - max_iter k-means = {max_iter}")
@@ -198,6 +196,11 @@ def main():
 
             # 1) k-NN
             if choix == "1":
+                try:
+                    nbr_voisins = int(input("Nombre de voisins : ")) # On demande à l'utilisateur de renseigner le nombre de voisins qu'il souhait.
+                except ValueError: # En cas d'erreur.
+                    print("Entrée invalide.")
+                    continue
                 print("\n********** KNN **********\n")
 
                 print("\nConfiguration :") # Rappel de la configuration utilisée pour cet algo.
