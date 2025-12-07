@@ -93,10 +93,7 @@ def plot_bar_taux_par_methode(taux_par_methode: dict[str, float], titre: str, yl
     plt.ylim(0.0, 1.0)
     plt.grid(axis="y")
 
-
-# =========================
-#   FONCTIONS DE GÉNÉRATION
-# =========================
+# Fonction de génération :
 
 def generer_knn_variation_k(datasets, methode, distances, liste_k, ratio=0.8):
     """Génère un graphique k-NN : taux en fonction de k pour différentes distances."""

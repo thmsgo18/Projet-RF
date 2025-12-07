@@ -22,7 +22,7 @@ def distance_manhattan(x, y) -> float:
     """
     Calcul de la distance de manhattan entre X et Y.
     """
-    return np.sum(np.abs(x-y))
+    return float(np.sum(np.abs(x-y)))
 
 def distance_chi2(x, y) -> float:
     """
@@ -33,10 +33,10 @@ def distance_chi2(x, y) -> float:
     
     mask = den != 0
 
-    return np.sum(num[mask] / den[mask])
+    return float(np.sum(num[mask] / den[mask]))
 
 def distance_minkowski(x: np.ndarray, y: np.ndarray, p) -> float:
     """
     Calcul de la distance de Minkowski d'ordre p entre X et Y.
     """
-    return np.sum(np.abs(x-y) ** p) ** (1.0 / p)
+    return float(np.sum(np.abs(x-y) ** p) ** (1.0 / p))
