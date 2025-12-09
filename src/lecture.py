@@ -70,10 +70,12 @@ def fichier2vect(path : str) :
         print(f"Erreur lecture {path}: {e}")
 
 
-def load_data() -> Dict[str, Dict[int, Dict[int, np.ndarray]]]:
+def load_data(n_classes: int = 9) -> Dict[str, Dict[int, Dict[int, np.ndarray]]]:
     """
     Charge les données depuis des fichiers.
     Les données sont organisées dans un dictionnaire imbriqué : méthode -> classe -> échantillon.
+    Args:
+        n_classes (int): Nombre de classes à charger (par défaut 9 pour toutes les classes).
     Returns:
         dict: Un dictionnaire contenant les données organisées par méthode, classe et échantillon.
     """
@@ -84,6 +86,11 @@ def load_data() -> Dict[str, Dict[int, Dict[int, np.ndarray]]]:
             path = os.path.join(dossier, fichier)                   # Création du nom du chemin du fichier.
             if fichier.endswith(f".{met}"):                    # Test si l'extention du fichier est bien égale à la méthode.
                 classe, echantillon = parse_filename(fichier)   # Récupération de la classe et de l'échantillon répresenté par le fichier.
+                
+                # Filtrage : ne charger que les fichiers des n premières classes.
+                if classe > n_classes:
+                    continue    # Ignore ce fichier et passe au suivant.
+                
                 if met not in data:             # Test si la méthode n'est pas encore dans le dico.
                     data[met] = {}              # Ajout de la méthode au dico.
                     print(f"Ajout de la méthode {met}") # Vérification visuelle de l'ajout.

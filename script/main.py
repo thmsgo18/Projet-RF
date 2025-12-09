@@ -75,8 +75,6 @@ def rappel_precision(y_true: np.ndarray, y_pred: np.ndarray) -> tuple[np.ndarray
 
     return precision, rappel, fscore
 
-import numpy as np
-
 def matrice_confusion(y_true: np.ndarray, y_pred: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """
     Construit la matrice de confusion entre classes réelles et classes prédites.
@@ -213,8 +211,10 @@ def main():
     fonction_distance = distance.distance_euclidienne
     max_iter = 100
 
+    n_classes = int(input("Nombre de classes à analyser [défaut: 9] : ") or "9")
+
     # Chargement des données :
-    data = lecture.load_data() # Extractions des données à partir du dossier Bdshape.
+    data = lecture.load_data(n_classes) # Extractions des données à partir du dossier Bdshape.
 
     E34 = dataset.get_dataset(data, "E34")  # Extraction des données de la méthode E34.
     F0  = dataset.get_dataset(data, "F0")   # Extraction des données de la méthode F0.
